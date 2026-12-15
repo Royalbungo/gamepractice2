@@ -24,16 +24,10 @@ const TEX_VISITOR := [
 var core: LostFoundCore = null
 
 # --- 執行期狀態 ---
-const EXAMINE_COUNT := 3    # 雨傘檢視線索數量
 var umbrella_open := false  # 雨傘目前是否撐開
-var examine_index := 0      # 點擊文字框時，下一個要顯示的線索索引
 var current_visitor := 0    # 目前站在櫃檯前的來客索引
 var visitor_present := true # 目前是否有人站在櫃檯前
 var game_over := false
-
-# --- 對話框狀態（控制「文字跑完再點一次就消失」）---
-var dialogue_is_examine := false # 對話框目前顯示的是否為檢視敘述
-var examine_complete := false    # 檢視敘述是否已跑完（含「沒有更多發現」）
 
 @onready var dialogue_text: RichTextLabel = $DialogueFrame/DialogueText
 @onready var umbrella_btn: TextureButton = $UmbrellaBtn
@@ -50,22 +44,15 @@ func _ready() -> void:
 		return
 
 	_show_visitor(0)
-	_set_dialogue("午夜，失物招領櫃檯。\n\n點擊雨傘撐開／收起，\n點擊文字框檢視雨傘、點擊來客詢問。\n決定後，交付或拒絕。")
+	_set_dialogue("午夜，失物招領櫃檯。\n\n點擊雨傘撐開／收起，\n點擊來客詢問。\n決定後，交付或拒絕。")
 	_update_buttons()
 
 	if OS.get_environment("LF_SHOT") != "":
 		_debug_capture()
 
 func _set_dialogue(text: String) -> void:
-	# 一般訊息（開場、來客說法、結局）：重新顯示對話框、非檢視內容
+	# 一般訊息（開場、來客說法、結局）
 	dialogue_text.text = text
-	dialogue_is_examine = false
-	$DialogueFrame.visible = true
-
-func _set_examine_dialogue(text: String) -> void:
-	# 檢視敘述內容：標記為檢視、保持對話框可見
-	dialogue_text.text = text
-	dialogue_is_examine = true
 	$DialogueFrame.visible = true
 
 # 讓索引 idx 的來客站到櫃檯前（更新大圖與名牌）
@@ -94,30 +81,6 @@ func _on_umbrella_pressed() -> void:
 		return
 	umbrella_open = not umbrella_open
 	umbrella_btn.texture_normal = TEX_UMBRELLA_OPEN if umbrella_open else TEX_UMBRELLA_CLOSED
-
-# 點擊文字框 → 推進雨傘的檢視敘述；敘述跑完後再點一次就讓對話框消失
-func _on_dialogue_pressed() -> void:
-	if core == null or game_over:
-		return
-	if dialogue_is_examine:
-		# 目前顯示的是檢視敘述：一條一條推進
-		if examine_index < EXAMINE_COUNT:
-			_set_examine_dialogue(core.examine(examine_index))
-			examine_index += 1
-		elif not examine_complete:
-			# 三條線索都看過了 → 收尾句（文字跑完）
-			_set_examine_dialogue("你已經把雨傘翻來覆去檢查過，沒有更多發現了。")
-			examine_complete = true
-		else:
-			# 文字跑完後再點一次 → 對話框消失
-			$DialogueFrame.visible = false
-			dialogue_is_examine = false
-	else:
-		# 目前不是檢視敘述（開場／來客說法／結局）→ 重新開始檢視
-		examine_index = 0
-		examine_complete = false
-		_set_examine_dialogue(core.examine(0))
-		examine_index = 1
 
 # 拒絕目前來客 → 下一位自動走上前；若已無人 → 結局「沒人能領」
 func _on_reject_pressed() -> void:
@@ -155,10 +118,8 @@ func _debug_capture() -> void:
 	var img := get_viewport().get_texture().get_image()
 	var base := OS.get_environment("LF_SHOT")
 	img.save_png(base)
-	# 第二張：撐開傘＋點文字框檢視到「牙線」線索
+	# 第二張：撐開傘
 	_on_umbrella_pressed()
-	_on_dialogue_pressed()
-	_on_dialogue_pressed()
 	for i in 3:
 		await get_tree().process_frame
 	img = get_viewport().get_texture().get_image()

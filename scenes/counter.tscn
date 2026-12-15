@@ -117,6 +117,5 @@ text = "交付"
 
 [connection signal="pressed" from="Visitor" to="." method="_on_visitor_pressed"]
 [connection signal="pressed" from="UmbrellaBtn" to="." method="_on_umbrella_pressed"]
-[connection signal="pressed" from="DialogueFrame/Parchment" to="." method="_on_dialogue_pressed"]
 [connection signal="pressed" from="Buttons/RejectBtn" to="." method="_on_reject_pressed"]
 [connection signal="pressed" from="Buttons/DeliverBtn" to="." method="_on_return_pressed"]
