@@ -5,9 +5,9 @@
  */
 #include "lf_data.h"
 
-/* ============ 第一案：透明雨傘 ============ */
+/* ============ 第一案：紅色雨傘 ============ */
 static const lf_case_def_t CASE_UMBRELLA = {
-    .item_name = "透明雨傘",
+    .item_name = "紅色雨傘",
 
     .clues = {
         /* 0: 傘柄是藍色的（兩人都知道，不具鑑別力） */

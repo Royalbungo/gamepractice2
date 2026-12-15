@@ -31,7 +31,7 @@ String LostFoundCore::examine(int clue) {
         return String();
     }
     const char *txt = lf_game_examine(&game, (lf_clue_t)clue);
-    return txt ? String(txt) : String();
+    return txt ? String::utf8(txt) : String();
 }
 
 String LostFoundCore::ask(int visitor) {
@@ -39,7 +39,7 @@ String LostFoundCore::ask(int visitor) {
         return String();
     }
     const char *txt = lf_game_ask(&game, (lf_visitor_t)visitor);
-    return txt ? String(txt) : String();
+    return txt ? String::utf8(txt) : String();
 }
 
 bool LostFoundCore::claim_is_true(int visitor) {
@@ -54,7 +54,7 @@ String LostFoundCore::return_item(int visitor) {
         return String();
     }
     const char *txt = lf_game_return(&game, (lf_visitor_t)visitor);
-    return txt ? String(txt) : String();
+    return txt ? String::utf8(txt) : String();
 }
 
 bool LostFoundCore::is_over() const {

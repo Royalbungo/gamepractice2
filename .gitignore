@@ -4,8 +4,8 @@
 # GDExtension 建置產物
 native/bin/
 native/.sconsignore
-native/*.o
-native/*.os
+native/**/*.o
+native/**/*.os
 native/.sconsign*
 
 # godot-cpp 依賴（可重新 clone，不入庫）
