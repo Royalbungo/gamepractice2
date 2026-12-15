@@ -28,12 +28,21 @@ texture = ExtResource("2")
 expand = true
 stretch_mode = 0
 
-[node name="Visitor" type="TextureButton" parent="."]
+[node name="WindowClip" type="Control" parent="."]
 layout_mode = 0
-offset_left = 472.0
-offset_top = 112.0
-offset_right = 813.0
-offset_bottom = 560.0
+offset_left = 283.0
+offset_top = 86.0
+offset_right = 997.0
+offset_bottom = 488.0
+clip_contents = true
+mouse_filter = 2
+
+[node name="Visitor" type="TextureButton" parent="WindowClip"]
+layout_mode = 0
+offset_left = 189.0
+offset_top = 26.0
+offset_right = 530.0
+offset_bottom = 474.0
 texture_normal = ExtResource("4")
 ignore_texture_size = true
 stretch_mode = 5
@@ -119,7 +128,7 @@ size_flags_horizontal = 3
 custom_minimum_size = Vector2(0, 57)
 text = "交付"
 
-[connection signal="pressed" from="Visitor" to="." method="_on_visitor_pressed"]
+[connection signal="pressed" from="WindowClip/Visitor" to="." method="_on_visitor_pressed"]
 [connection signal="pressed" from="UmbrellaBtn" to="." method="_on_umbrella_pressed"]
 [connection signal="pressed" from="Buttons/RejectBtn" to="." method="_on_reject_pressed"]
 [connection signal="pressed" from="Buttons/DeliverBtn" to="." method="_on_return_pressed"]

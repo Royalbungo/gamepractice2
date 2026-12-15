@@ -14,13 +14,17 @@ const ITEM_NAME := "紅色雨傘"
 const VISITOR_NAMES := ["瘦高男人", "短髮女人"]
 const GREETINGS := ["你好", "晚上好", "我是來尋找遺失物的"]
 
-# --- 來客水平移動几何（只動 x，y 固定貼著桌緣）---
+# --- 視窗裁剪範圍（螢幕座標）：來客只在框內可見，從框邊走出 ---
+const CLIP_L := 283.0
+const CLIP_T := 86.0
+
+# --- 來客水平移動几何（只動 x，y 固定貼著桌緣；皆為螢幕座標）---
 const VISITOR_W := 341.0         # 來客圖寬
 const VISITOR_TOP := 112.0       # 來客上緣（固定）
 const VISITOR_BOTTOM := 560.0    # 來客下緣（固定，貼著桌緣）
 const VISITOR_CENTER_L := 472.0  # 中央位置的左緣
 const VISITOR_OFF_R := 1280.0    # 右側螢幕外（走進起始點）
-const WALK_TIME := 0.8           # 走進／走出秒數
+const WALK_TIME := 1.6           # 走進／走出秒數（放慢）
 
 # --- 圖片資源 ---
 const TEX_UMBRELLA_CLOSED := preload("res://assets/umbrella_closed.png")
@@ -43,7 +47,7 @@ var game_over := false
 @onready var dialogue_frame: Control = $DialogueFrame
 @onready var dialogue_text: RichTextLabel = $DialogueFrame/DialogueText
 @onready var umbrella_btn: TextureButton = $UmbrellaBtn
-@onready var visitor_btn: TextureButton = $Visitor
+@onready var visitor_btn: TextureButton = $WindowClip/Visitor
 @onready var reject_btn: Button = $Buttons/RejectBtn
 @onready var deliver_btn: Button = $Buttons/DeliverBtn
 @onready var status_label: Label = $StatusLabel
@@ -66,12 +70,12 @@ func _set_dialogue(text: String) -> void:
 func _hide_dialogue() -> void:
 	dialogue_frame.visible = false
 
-# --- 來客水平定位（只動 x，y 固定貼著桌緣）---
+# --- 來客水平定位（輸入為螢幕座標，換算成裁剪容器內的相對座標）---
 func _set_visitor_x(x: float) -> void:
-	visitor_btn.offset_left = x
-	visitor_btn.offset_right = x + VISITOR_W
-	visitor_btn.offset_top = VISITOR_TOP
-	visitor_btn.offset_bottom = VISITOR_BOTTOM
+	visitor_btn.offset_left = x - CLIP_L
+	visitor_btn.offset_right = x - CLIP_L + VISITOR_W
+	visitor_btn.offset_top = VISITOR_TOP - CLIP_T
+	visitor_btn.offset_bottom = VISITOR_BOTTOM - CLIP_T
 
 # 讓索引 idx 的來客從右側走進、停在中央
 func _walk_in(idx: int) -> void:
