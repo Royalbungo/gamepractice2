@@ -44,7 +44,7 @@ func _ready() -> void:
 		return
 
 	_show_visitor(0)
-	_set_dialogue("午夜，失物招領櫃檯。\n\n點擊雨傘撐開／收起，\n點擊來客詢問。\n決定後，交付或拒絕。")
+	_set_dialogue("午夜，失物招領櫃檯。\n點擊雨傘撐開／收起、點擊來客詢問。\n決定後，交付或拒絕。")
 	_update_buttons()
 
 	if OS.get_environment("LF_SHOT") != "":

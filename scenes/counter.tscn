@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3 uid="uid://c0counter1"]
+[gd_scene load_steps=9 format=3 uid="uid://c0counter1"]
 
 [ext_resource type="Script" path="res://scripts/counter.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/scene_counter.jpg" id="2"]
@@ -6,6 +6,10 @@
 [ext_resource type="Texture2D" path="res://assets/visitor_man.png" id="4"]
 [ext_resource type="Texture2D" path="res://assets/visitor_woman.png" id="5"]
 [ext_resource type="Texture2D" path="res://assets/dialogue_box.png" id="6"]
+
+[sub_resource type="AtlasTexture" id="atlas_counter"]
+atlas = ExtResource("2")
+region = Rect2(0, 505, 1344, 251)
 
 [node name="Counter" type="Control"]
 layout_mode = 3
@@ -29,10 +33,21 @@ layout_mode = 0
 offset_left = 472.0
 offset_top = 112.0
 offset_right = 813.0
-offset_bottom = 482.0
+offset_bottom = 560.0
 texture_normal = ExtResource("4")
 ignore_texture_size = true
 stretch_mode = 5
+
+[node name="CounterFront" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 481.0
+offset_right = 1280.0
+offset_bottom = 720.0
+texture = SubResource("atlas_counter")
+expand = true
+stretch_mode = 0
+mouse_filter = 2
 
 [node name="VisitorName" type="Label" parent="."]
 layout_mode = 0
@@ -57,27 +72,27 @@ stretch_mode = 5
 
 [node name="DialogueFrame" type="Control" parent="."]
 layout_mode = 0
-offset_left = 378.0
-offset_top = 488.0
-offset_right = 903.0
-offset_bottom = 658.0
+offset_left = 490.0
+offset_top = 482.0
+offset_right = 790.0
+offset_bottom = 578.0
 mouse_filter = 2
 
 [node name="Parchment" type="TextureButton" parent="DialogueFrame"]
 layout_mode = 0
-offset_right = 525.0
-offset_bottom = 170.0
+offset_right = 300.0
+offset_bottom = 96.0
 texture_normal = ExtResource("6")
 ignore_texture_size = true
 stretch_mode = 0
 
 [node name="DialogueText" type="RichTextLabel" parent="DialogueFrame"]
 layout_mode = 0
-offset_left = 36.0
-offset_top = 26.0
-offset_right = 489.0
-offset_bottom = 154.0
-theme_override_font_sizes/normal_font_size = 15
+offset_left = 16.0
+offset_top = 10.0
+offset_right = 284.0
+offset_bottom = 88.0
+theme_override_font_sizes/normal_font_size = 12
 theme_override_colors/default_color = Color(0.24, 0.17, 0.11, 1)
 text = "..."
 fit_content = false
