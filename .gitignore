@@ -6,6 +6,9 @@ native/.sconsignore
 native/**/*.o
 native/**/*.os
 native/.sconsign*
+# MSVC 連結中介檔（Godot 只需 .dll）
+native/bin/*.exp
+native/bin/*.lib
 
 # godot-cpp 依賴（可重新 clone，不入庫）
 native/godot-cpp/

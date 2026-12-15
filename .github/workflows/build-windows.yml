@@ -5,6 +5,9 @@
 #
 # 作的事：在 Windows 機器上編出 liblostfound.windows.*.dll，commit 回 repo，
 # 讓 Windows 伙伴 git pull 後就能直接跑，不用自己裝編譯工具。
+#
+# 加速：用 actions/cache 快取 godot-cpp 的「原始碼＋編譯產物」。godot-cpp 版本釘死，
+#       快取命中時 scons 只重編我們自己的幾個 C 檔，不必從頭編整包 godot-cpp。
 
 name: build-windows-gdextension
 
@@ -20,6 +23,9 @@ on:
 permissions:
   contents: write # 需要把編好的 .dll commit 回 repo
 
+env:
+  GODOT_CPP_COMMIT: 7d69bf214ce5f4bd2a75ce9047f606bdd536e679
+
 jobs:
   build:
     runs-on: windows-latest
@@ -27,15 +33,27 @@ jobs:
       - name: _checkout repo
         uses: actions/checkout@v4
 
-      - name: 下載 godot-cpp（釘在 4.8-stable 對應的 commit）
+      - name: 快取 godot-cpp（原始碼＋編譯產物）
+        uses: actions/cache@v4
+        with:
+          path: |
+            native/godot-cpp
+            native/.sconsign.dblite
+          key: godot-cpp-${{ env.GODOT_CPP_COMMIT }}-windows
+
+      - name: 下載 godot-cpp（快取沒命中才下載）
         shell: bash
         run: |
-          mkdir -p native/godot-cpp
-          cd native/godot-cpp
-          git init
-          git remote add origin https://github.com/godotengine/godot-cpp.git
-          git fetch --depth 1 origin 7d69bf214ce5f4bd2a75ce9047f606bdd536e679
-          git checkout FETCH_HEAD
+          if [ -f native/godot-cpp/SConstruct ]; then
+            echo "godot-cpp 已存在（快取命中），跳過下載"
+          else
+            mkdir -p native/godot-cpp
+            cd native/godot-cpp
+            git init
+            git remote add origin https://github.com/godotengine/godot-cpp.git
+            git fetch --depth 1 origin "$GODOT_CPP_COMMIT"
+            git checkout FETCH_HEAD
+          fi
 
       - name: 安裝 scons
         shell: bash
@@ -55,7 +73,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add native/bin/
+          # 只入庫 .dll（Godot 載入所需）；.exp/.lib 是 MSVC 中介檔，不入庫。
+          git add native/bin/*.dll
           # 有變才 commit，避免空 commit
           if ! git diff --cached --quiet; then
             git commit -m "build: 自動重建 Windows 函式庫 [skip ci]"
