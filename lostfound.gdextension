@@ -7,3 +7,5 @@ compatibility_minimum = "4.1"
 
 macos.debug = "res://native/bin/liblostfound.macos.template_debug.framework"
 macos.release = "res://native/bin/liblostfound.macos.template_release.framework"
+windows.debug.x86_64 = "res://native/bin/liblostfound.windows.template_debug.x86_64.dll"
+windows.release.x86_64 = "res://native/bin/liblostfound.windows.template_release.x86_64.dll"
