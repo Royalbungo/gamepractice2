@@ -1,0 +1,90 @@
+[gd_scene load_steps=2 format=3 uid="uid://c0counter1"]
+
+[ext_resource type="Script" path="res://scripts/counter.gd" id="1"]
+
+[node name="Counter" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.08, 0.08, 0.12, 1)
+
+[node name="UI" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = 40.0
+offset_right = -40.0
+offset_bottom = -40.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+
+[node name="ItemLabel" type="Label" parent="UI"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "失物：透明雨傘"
+
+[node name="DialogueBox" type="RichTextLabel" parent="UI"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 220)
+theme_override_font_sizes/normal_font_size = 20
+theme_override_font_sizes/bold_font_size = 20
+text = "..."
+fit_content = true
+scroll_active = false
+
+[node name="HBox" type="HBoxContainer" parent="UI"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="VisitorA" type="Button" parent="UI/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 60)
+text = "詢問：瘦高男人"
+
+[node name="VisitorB" type="Button" parent="UI/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 60)
+text = "詢問：短髮女人"
+
+[node name="HBox2" type="HBoxContainer" parent="UI"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="ExamineBtn" type="Button" parent="UI/HBox2"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 60)
+text = "查看物品"
+
+[node name="ReturnBtn" type="Button" parent="UI/HBox2"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 60)
+text = "交還"
+
+[node name="StatusLabel" type="Label" parent="UI"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = ""
+
+[connection signal="pressed" from="UI/HBox/VisitorA" to="." method="_on_visitor_a_pressed"]
+[connection signal="pressed" from="UI/HBox/VisitorB" to="." method="_on_visitor_b_pressed"]
+[connection signal="pressed" from="UI/HBox2/ExamineBtn" to="." method="_on_examine_pressed"]
+[connection signal="pressed" from="UI/HBox2/ReturnBtn" to="." method="_on_return_pressed"]
