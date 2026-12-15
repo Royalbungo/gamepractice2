@@ -3,8 +3,8 @@
 ## 《午夜失物招領》主遊戲場景。遊戲邏輯由 C 核心（LostFoundCore，
 ## 透過 GDExtension）驅動；本腳本只負責 UI 與呈現。
 ##
-## 版面：雨傘放在桌上（點擊查看）、右邊羊皮紙顯示對話、
-## 左邊兩位來客肖像（點擊詢問）、下方「拒絕／交付」兩顆按鈕。
+## 版面：來客站在視窗裡（一次一位、自動輪流）、雨傘放在前景桌面
+## （點擊查看）、下方寬版羊皮紙書頁顯示對話、最下方「拒絕／交付」。
 
 extends Control
 
@@ -15,7 +15,7 @@ const VISITOR_NAMES := ["瘦高男人", "短髮女人"]
 # --- 圖片資源 ---
 const TEX_UMBRELLA_CLOSED := preload("res://assets/umbrella_closed.png")
 const TEX_UMBRELLA_OPEN := preload("res://assets/umbrella_open.png")
-const TEX_PORTRAIT := [
+const TEX_VISITOR := [
 	preload("res://assets/visitor_man.png"),
 	preload("res://assets/visitor_woman.png"),
 ]
@@ -25,14 +25,15 @@ var core: LostFoundCore = null
 
 # --- 執行期狀態 ---
 var clue_seen := [false, false, false]
-var selected_visitor := -1
 var examine_cycle := 0
+var current_visitor := 0   # 目前站在櫃檯前的來客索引
+var visitor_present := true # 目前是否有人站在櫃檯前
+var game_over := false
 
 @onready var dialogue_text: RichTextLabel = $DialogueFrame/DialogueText
-@onready var speaker_portrait: TextureRect = $SpeakerPortrait
 @onready var umbrella_btn: TextureButton = $UmbrellaBtn
-@onready var visitor_a_btn: TextureButton = $VisitorA
-@onready var visitor_b_btn: TextureButton = $VisitorB
+@onready var visitor_btn: TextureButton = $Visitor
+@onready var visitor_name: Label = $VisitorName
 @onready var reject_btn: Button = $Buttons/RejectBtn
 @onready var deliver_btn: Button = $Buttons/DeliverBtn
 @onready var status_label: Label = $StatusLabel
@@ -43,7 +44,8 @@ func _ready() -> void:
 		_set_dialogue("（錯誤：無法載入案件。）")
 		return
 
-	_set_dialogue("午夜，失物招領櫃檯。\n\n點擊桌上的傘查看、點擊來客詢問。\n最後決定交付給誰。")
+	_show_visitor(0)
+	_set_dialogue("午夜，失物招領櫃檯。\n\n點擊桌上的「紅色雨傘」查看，\n點擊面前的來客詢問。\n決定後，交付或拒絕。")
 	_update_buttons()
 
 	if OS.get_environment("LF_SHOT") != "":
@@ -52,18 +54,30 @@ func _ready() -> void:
 func _set_dialogue(text: String) -> void:
 	dialogue_text.text = text
 
-func _update_buttons() -> void:
-	var over := core != null and core.is_over()
-	umbrella_btn.disabled = over
-	visitor_a_btn.disabled = over
-	visitor_b_btn.disabled = over
-	reject_btn.disabled = over
-	deliver_btn.disabled = over or selected_visitor == -1
+# 讓索引 idx 的來客站到櫃檯前（更新大圖與名牌）
+func _show_visitor(idx: int) -> void:
+	current_visitor = idx
+	visitor_present = true
+	visitor_btn.visible = true
+	visitor_btn.texture_normal = TEX_VISITOR[idx]
+	visitor_name.text = VISITOR_NAMES[idx]
 
-func _on_examine_pressed() -> void:
-	if core == null or core.is_over():
+func _update_buttons() -> void:
+	umbrella_btn.disabled = game_over
+	visitor_btn.disabled = game_over or not visitor_present
+	reject_btn.disabled = game_over or not visitor_present
+	deliver_btn.disabled = game_over or not visitor_present
+
+# 點擊面前的來客 → 詢問
+func _on_visitor_pressed() -> void:
+	if game_over or not visitor_present or core == null:
 		return
-	# 循環檢視三條線索
+	_set_dialogue(VISITOR_NAMES[current_visitor] + "：" + core.ask(current_visitor))
+
+# 點擊雨傘 → 循環檢視線索
+func _on_examine_pressed() -> void:
+	if core == null or game_over:
+		return
 	while examine_cycle < clue_seen.size():
 		if not clue_seen[examine_cycle]:
 			var idx := examine_cycle
@@ -77,34 +91,31 @@ func _on_examine_pressed() -> void:
 		examine_cycle += 1
 	_set_dialogue("你已經把傘翻來覆去檢查過，沒有更多發現了。")
 
-func _on_visitor_a_pressed() -> void:
-	_select_visitor(0)
-
-func _on_visitor_b_pressed() -> void:
-	_select_visitor(1)
-
-func _select_visitor(idx: int) -> void:
-	if core == null or core.is_over():
-		return
-	selected_visitor = idx
-	speaker_portrait.visible = true
-	speaker_portrait.texture = TEX_PORTRAIT[idx]
-	_set_dialogue(VISITOR_NAMES[idx] + "：" + core.ask(idx))
-	_update_buttons()
-
+# 拒絕目前來客 → 下一位自動走上前；若已無人 → 結局「沒人能領」
 func _on_reject_pressed() -> void:
-	if core == null or core.is_over() or selected_visitor == -1:
+	if core == null or game_over or not visitor_present:
 		return
-	_set_dialogue("你請" + VISITOR_NAMES[selected_visitor] + "先離開。傘還在你手上，你仍要決定交付給誰。")
-	selected_visitor = -1
-	speaker_portrait.visible = false
+	var next := current_visitor + 1
+	if next >= VISITOR_NAMES.size():
+		# 兩位都拒絕了 → 沒有人能領
+		game_over = true
+		visitor_present = false
+		visitor_btn.visible = false
+		visitor_name.text = ""
+		_set_dialogue("兩位來客都失望地離開了。\n雨傘還留在櫃檯上，\n直到最後，也沒有人來領取……")
+		status_label.text = "結局：沒人能領"
+	else:
+		_set_dialogue("（" + VISITOR_NAMES[current_visitor] + "轉身離開。）\n\n（" + VISITOR_NAMES[next] + "走到櫃檯前，等待著。）")
+		_show_visitor(next)
 	_update_buttons()
 
+# 交付給目前來客 → 結局
 func _on_return_pressed() -> void:
-	if core == null or core.is_over() or selected_visitor == -1:
+	if core == null or game_over or not visitor_present:
 		return
-	var ending := core.return_item(selected_visitor)
-	var correct := selected_visitor == core.correct_owner()
+	var ending := core.return_item(current_visitor)
+	var correct := current_visitor == core.correct_owner()
+	game_over = true
 	_set_dialogue(ending)
 	status_label.text = "結局：" + ("交對人了" if correct else "交錯人了")
 	_update_buttons()
@@ -116,11 +127,17 @@ func _debug_capture() -> void:
 	var img := get_viewport().get_texture().get_image()
 	var base := OS.get_environment("LF_SHOT")
 	img.save_png(base)
-	# 第二張：查看傘＋詢問瘦高男人後的狀態
+	# 第二張：查看傘＋詢問目前來客後的狀態
 	_on_examine_pressed()
-	_select_visitor(0)
+	_on_visitor_pressed()
 	for i in 3:
 		await get_tree().process_frame
 	img = get_viewport().get_texture().get_image()
 	img.save_png(base.replace(".png", "_2.png"))
+	# 第三張：拒絕目前來客 → 下一位（短髮女人）自動上場
+	_on_reject_pressed()
+	for i in 3:
+		await get_tree().process_frame
+	img = get_viewport().get_texture().get_image()
+	img.save_png(base.replace(".png", "_3.png"))
 	get_tree().quit()
