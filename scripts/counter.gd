@@ -31,6 +31,10 @@ var current_visitor := 0    # 目前站在櫃檯前的來客索引
 var visitor_present := true # 目前是否有人站在櫃檯前
 var game_over := false
 
+# --- 對話框狀態（控制「文字跑完再點一次就消失」）---
+var dialogue_is_examine := false # 對話框目前顯示的是否為檢視敘述
+var examine_complete := false    # 檢視敘述是否已跑完（含「沒有更多發現」）
+
 @onready var dialogue_text: RichTextLabel = $DialogueFrame/DialogueText
 @onready var umbrella_btn: TextureButton = $UmbrellaBtn
 @onready var visitor_btn: TextureButton = $Visitor
@@ -53,7 +57,16 @@ func _ready() -> void:
 		_debug_capture()
 
 func _set_dialogue(text: String) -> void:
+	# 一般訊息（開場、來客說法、結局）：重新顯示對話框、非檢視內容
 	dialogue_text.text = text
+	dialogue_is_examine = false
+	$DialogueFrame.visible = true
+
+func _set_examine_dialogue(text: String) -> void:
+	# 檢視敘述內容：標記為檢視、保持對話框可見
+	dialogue_text.text = text
+	dialogue_is_examine = true
+	$DialogueFrame.visible = true
 
 # 讓索引 idx 的來客站到櫃檯前（更新大圖與名牌）
 func _show_visitor(idx: int) -> void:
@@ -82,16 +95,29 @@ func _on_umbrella_pressed() -> void:
 	umbrella_open = not umbrella_open
 	umbrella_btn.texture_normal = TEX_UMBRELLA_OPEN if umbrella_open else TEX_UMBRELLA_CLOSED
 
-# 點擊文字框 → 推進雨傘的檢視敘述（一條一條看線索）
+# 點擊文字框 → 推進雨傘的檢視敘述；敘述跑完後再點一次就讓對話框消失
 func _on_dialogue_pressed() -> void:
 	if core == null or game_over:
 		return
-	if examine_index < EXAMINE_COUNT:
-		var idx := examine_index
-		examine_index += 1
-		_set_dialogue(core.examine(idx))
+	if dialogue_is_examine:
+		# 目前顯示的是檢視敘述：一條一條推進
+		if examine_index < EXAMINE_COUNT:
+			_set_examine_dialogue(core.examine(examine_index))
+			examine_index += 1
+		elif not examine_complete:
+			# 三條線索都看過了 → 收尾句（文字跑完）
+			_set_examine_dialogue("你已經把雨傘翻來覆去檢查過，沒有更多發現了。")
+			examine_complete = true
+		else:
+			# 文字跑完後再點一次 → 對話框消失
+			$DialogueFrame.visible = false
+			dialogue_is_examine = false
 	else:
-		_set_dialogue("你已經把雨傘翻來覆去檢查過，沒有更多發現了。")
+		# 目前不是檢視敘述（開場／來客說法／結局）→ 重新開始檢視
+		examine_index = 0
+		examine_complete = false
+		_set_examine_dialogue(core.examine(0))
+		examine_index = 1
 
 # 拒絕目前來客 → 下一位自動走上前；若已無人 → 結局「沒人能領」
 func _on_reject_pressed() -> void:
