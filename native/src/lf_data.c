@@ -35,7 +35,7 @@ static const lf_case_def_t CASE_UMBRELLA = {
         {
             .id_text = "visitor_a",
             .name = "瘦高男人",
-            .claim_text = "「我謹天在車站遺失了一把傘。那把傘……傘骨壞過，我用白線把骨架綁起來了。」",
+            .claim_text = "「今天我在車站遺失了一把傘。那把傘……傘骨壞過，我用白線把骨架綁起來了。」",
             .claim_clue = LF_CLUE_THREAD,
         },
         /* B：聲稱有姓名貼 → 對應線索 name_sticker（不存在）→ 說謊 */
