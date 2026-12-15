@@ -1,0 +1,17 @@
+# Godot 4+
+.godot/
+
+# GDExtension 建置產物
+native/bin/
+native/.sconsignore
+native/*.o
+native/.sconsign*
+
+# godot-cpp 依賴（可重新 clone，不入庫）
+native/godot-cpp/
+
+# macOS
+.DS_Store
+
+# 測試執行檔
+test_umbrella
