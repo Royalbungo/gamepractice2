@@ -31,18 +31,18 @@ static const lf_case_def_t CASE_UMBRELLA = {
     },
 
     .visitors = {
-        /* A：聲稱用牙線綁骨架 → 對應線索 thread（真的存在）→ 真物主 */
+        /* A：聲稱用白線綁骨架 → 對應線索 thread（真的存在）→ 真物主 */
         {
             .id_text = "visitor_a",
             .name = "瘦高男人",
-            .claim_text = "「那把傘……傘骨壞過，我用牙線把骨架綁起來了。」",
+            .claim_text = "「我謹天在車站遺失了一把傘。那把傘……傘骨壞過，我用白線把骨架綁起來了。」",
             .claim_clue = LF_CLUE_THREAD,
         },
         /* B：聲稱有姓名貼 → 對應線索 name_sticker（不存在）→ 說謊 */
         {
             .id_text = "visitor_b",
             .name = "短髮女人",
-            .claim_text = "「傘柄上有我貼的姓名貼，寫著我的名字。」",
+            .claim_text = "「我來找我的傘。傘柄上有我貼的姓名貼，寫著我的名字。」",
             .claim_clue = LF_CLUE_NAME_STICKER,
         },
     },
@@ -50,7 +50,7 @@ static const lf_case_def_t CASE_UMBRELLA = {
     .correct_owner = LF_VISITOR_A,
 
     .correct_ending =
-        "瘦高男人接過傘，指腹摩娑著那圈牙線，小聲說："
+        "瘦高男人接過傘，指腹摩娑著那圈白線，小聲說："
         "「這把傘陪我走過最狼狽的那個雨季。修好它，我好像也把那天修好了。」",
 
     .wrong_ending =

@@ -12,7 +12,7 @@ extends Control
 # --- 呈現用標籤 ---
 const ITEM_NAME := "紅色雨傘"
 const VISITOR_NAMES := ["瘦高男人", "短髮女人"]
-const GREETINGS := ["你好", "晚上好", "我是來尋找遺失物的"]
+const GREETINGS := ["你好。", "晚上好。", "我是來尋找遺失物的。"]
 
 # --- 視窗裁剪範圍（螢幕座標）：來客只在框內可見，從框邊走出 ---
 const CLIP_L := 283.0
