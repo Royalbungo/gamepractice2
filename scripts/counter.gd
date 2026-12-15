@@ -11,6 +11,7 @@ extends Control
 # --- 呈現用標籤 ---
 const ITEM_NAME := "紅色雨傘"
 const VISITOR_NAMES := ["瘦高男人", "短髮女人"]
+const GREETINGS := ["你好", "晚上好", "我是來尋找遺失物的"]
 
 # --- 圖片資源 ---
 const TEX_UMBRELLA_CLOSED := preload("res://assets/umbrella_closed.png")
@@ -32,7 +33,6 @@ var game_over := false
 @onready var dialogue_text: RichTextLabel = $DialogueFrame/DialogueText
 @onready var umbrella_btn: TextureButton = $UmbrellaBtn
 @onready var visitor_btn: TextureButton = $Visitor
-@onready var visitor_name: Label = $VisitorName
 @onready var reject_btn: Button = $Buttons/RejectBtn
 @onready var deliver_btn: Button = $Buttons/DeliverBtn
 @onready var status_label: Label = $StatusLabel
@@ -61,7 +61,6 @@ func _show_visitor(idx: int) -> void:
 	visitor_present = true
 	visitor_btn.visible = true
 	visitor_btn.texture_normal = TEX_VISITOR[idx]
-	visitor_name.text = VISITOR_NAMES[idx]
 
 func _update_buttons() -> void:
 	umbrella_btn.disabled = game_over
@@ -92,12 +91,11 @@ func _on_reject_pressed() -> void:
 		game_over = true
 		visitor_present = false
 		visitor_btn.visible = false
-		visitor_name.text = ""
 		_set_dialogue("兩位來客都失望地離開了。\n雨傘還留在櫃檯上，\n直到最後，也沒有人來領取……")
 		status_label.text = "結局：沒人能領"
 	else:
-		_set_dialogue("（" + VISITOR_NAMES[current_visitor] + "轉身離開。）\n\n（" + VISITOR_NAMES[next] + "走到櫃檯前，等待著。）")
 		_show_visitor(next)
+		_set_dialogue(GREETINGS.pick_random())
 	_update_buttons()
 
 # 交付給目前來客 → 結局
