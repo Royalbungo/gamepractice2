@@ -26,10 +26,9 @@ if env["platform"] == "macos":
         source=sources,
     )
 else:
+    # 非 macOS：用 godot-cpp 的 suffix（含 platform.target.arch）＋ SHLIBSUFFIX（.dll/.so）。
     library = env.SharedLibrary(
-        "bin/liblostfound.{platform}.{target}".format(
-            platform=env["platform"], target=env["target"]
-        ),
+        "bin/liblostfound{}{}".format(env["suffix"], env["SHLIBSUFFIX"]),
         source=sources,
     )
 
