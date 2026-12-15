@@ -1,8 +1,7 @@
 # Godot 4+
 .godot/
 
-# GDExtension 建置產物
-native/bin/
+# GDExtension 建置中介檔（函式庫 native/bin/ 會入庫，方便 clone 即玩）
 native/.sconsignore
 native/**/*.o
 native/**/*.os
