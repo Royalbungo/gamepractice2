@@ -24,9 +24,10 @@ const TEX_VISITOR := [
 var core: LostFoundCore = null
 
 # --- 執行期狀態 ---
-var clue_seen := [false, false, false]
-var examine_cycle := 0
-var current_visitor := 0   # 目前站在櫃檯前的來客索引
+const EXAMINE_COUNT := 3    # 雨傘檢視線索數量
+var umbrella_open := false  # 雨傘目前是否撐開
+var examine_index := 0      # 點擊文字框時，下一個要顯示的線索索引
+var current_visitor := 0    # 目前站在櫃檯前的來客索引
 var visitor_present := true # 目前是否有人站在櫃檯前
 var game_over := false
 
@@ -45,7 +46,7 @@ func _ready() -> void:
 		return
 
 	_show_visitor(0)
-	_set_dialogue("午夜，失物招領櫃檯。\n\n點擊桌上的「紅色雨傘」查看，\n點擊面前的來客詢問。\n決定後，交付或拒絕。")
+	_set_dialogue("午夜，失物招領櫃檯。\n\n點擊雨傘撐開／收起，\n點擊文字框檢視雨傘、點擊來客詢問。\n決定後，交付或拒絕。")
 	_update_buttons()
 
 	if OS.get_environment("LF_SHOT") != "":
@@ -74,22 +75,23 @@ func _on_visitor_pressed() -> void:
 		return
 	_set_dialogue(VISITOR_NAMES[current_visitor] + "：" + core.ask(current_visitor))
 
-# 點擊雨傘 → 循環檢視線索
-func _on_examine_pressed() -> void:
+# 點擊雨傘 → 撐開／收起循環（純視覺，不切換文字）
+func _on_umbrella_pressed() -> void:
 	if core == null or game_over:
 		return
-	while examine_cycle < clue_seen.size():
-		if not clue_seen[examine_cycle]:
-			var idx := examine_cycle
-			examine_cycle += 1
-			clue_seen[idx] = true
-			# 第一次查看就撐開傘，露出傘骨上的牙線
-			if examine_cycle == 1:
-				umbrella_btn.texture_normal = TEX_UMBRELLA_OPEN
-			_set_dialogue(core.examine(idx))
-			return
-		examine_cycle += 1
-	_set_dialogue("你已經把傘翻來覆去檢查過，沒有更多發現了。")
+	umbrella_open = not umbrella_open
+	umbrella_btn.texture_normal = TEX_UMBRELLA_OPEN if umbrella_open else TEX_UMBRELLA_CLOSED
+
+# 點擊文字框 → 推進雨傘的檢視敘述（一條一條看線索）
+func _on_dialogue_pressed() -> void:
+	if core == null or game_over:
+		return
+	if examine_index < EXAMINE_COUNT:
+		var idx := examine_index
+		examine_index += 1
+		_set_dialogue(core.examine(idx))
+	else:
+		_set_dialogue("你已經把雨傘翻來覆去檢查過，沒有更多發現了。")
 
 # 拒絕目前來客 → 下一位自動走上前；若已無人 → 結局「沒人能領」
 func _on_reject_pressed() -> void:
@@ -127,15 +129,16 @@ func _debug_capture() -> void:
 	var img := get_viewport().get_texture().get_image()
 	var base := OS.get_environment("LF_SHOT")
 	img.save_png(base)
-	# 第二張：查看傘＋詢問目前來客後的狀態
-	_on_examine_pressed()
-	_on_visitor_pressed()
+	# 第二張：撐開傘＋點文字框檢視到「牙線」線索
+	_on_umbrella_pressed()
+	_on_dialogue_pressed()
+	_on_dialogue_pressed()
 	for i in 3:
 		await get_tree().process_frame
 	img = get_viewport().get_texture().get_image()
 	img.save_png(base.replace(".png", "_2.png"))
-	# 第三張：拒絕目前來客 → 下一位（短髮女人）自動上場
-	_on_reject_pressed()
+	# 第三張：詢問目前來客（瘦高男人）
+	_on_visitor_pressed()
 	for i in 3:
 		await get_tree().process_frame
 	img = get_viewport().get_texture().get_image()

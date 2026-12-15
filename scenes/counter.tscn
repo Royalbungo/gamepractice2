@@ -57,30 +57,32 @@ stretch_mode = 5
 
 [node name="DialogueFrame" type="Control" parent="."]
 layout_mode = 0
-offset_left = 300.0
-offset_top = 420.0
-offset_right = 1000.0
-offset_bottom = 648.0
+offset_left = 720.0
+offset_top = 455.0
+offset_right = 1245.0
+offset_bottom = 625.0
+mouse_filter = 2
 
-[node name="Parchment" type="TextureRect" parent="DialogueFrame"]
+[node name="Parchment" type="TextureButton" parent="DialogueFrame"]
 layout_mode = 0
-offset_right = 700.0
-offset_bottom = 228.0
-texture = ExtResource("6")
-expand = true
+offset_right = 525.0
+offset_bottom = 170.0
+texture_normal = ExtResource("6")
+ignore_texture_size = true
 stretch_mode = 0
 
 [node name="DialogueText" type="RichTextLabel" parent="DialogueFrame"]
 layout_mode = 0
-offset_left = 48.0
-offset_top = 34.0
-offset_right = 652.0
-offset_bottom = 206.0
-theme_override_font_sizes/normal_font_size = 16
+offset_left = 36.0
+offset_top = 26.0
+offset_right = 489.0
+offset_bottom = 154.0
+theme_override_font_sizes/normal_font_size = 15
 theme_override_colors/default_color = Color(0.24, 0.17, 0.11, 1)
 text = "..."
 fit_content = false
-scroll_active = true
+scroll_active = false
+mouse_filter = 2
 
 [node name="StatusLabel" type="Label" parent="."]
 layout_mode = 0
@@ -114,6 +116,7 @@ custom_minimum_size = Vector2(0, 57)
 text = "交付"
 
 [connection signal="pressed" from="Visitor" to="." method="_on_visitor_pressed"]
-[connection signal="pressed" from="UmbrellaBtn" to="." method="_on_examine_pressed"]
+[connection signal="pressed" from="UmbrellaBtn" to="." method="_on_umbrella_pressed"]
+[connection signal="pressed" from="DialogueFrame/Parchment" to="." method="_on_dialogue_pressed"]
 [connection signal="pressed" from="Buttons/RejectBtn" to="." method="_on_reject_pressed"]
 [connection signal="pressed" from="Buttons/DeliverBtn" to="." method="_on_return_pressed"]
